@@ -29,6 +29,8 @@ We deliberately report the year of the data rather than inheriting it from an ea
 
 Each trial generates an independent fleet; within a trial all four protocols see the same initial fleet, so the comparison is paired. All intervals are 95% Student-t confidence intervals over trials. Runs that never reach the convergence criterion are reported as a count of converging trials rather than averaged in at the round cap, which would produce a figure that estimates nothing.
 
+The sensitivity sweeps in Sections VI-D through VI-I (refresh interval, restart interval, mobility on/off, churn, and the merge/split thresholds) each average over 5 trials rather than the headline 10, to keep the sweeps affordable. Where a sweep's configuration coincides with Table II's (N = 500, mobility on, no churn), its point estimate will therefore differ slightly from Table II's — that is sampling variance from the smaller trial count, not a second, conflicting measurement of the same quantity.
+
 ### C. Protocols Compared
 
 | Protocol | Peer candidate set | Regions |
@@ -128,7 +130,7 @@ Adaptive-GWG is not free. At N = 1000 it sends **6312 B per vehicle** against **
 
 Fig. 4 reports mean hop distance and Fig. 5 the communication cost including control traffic.
 
-**TABLE IV. REGION-REFRESH INTERVAL (N = 500)**
+**TABLE IV. REGION-REFRESH INTERVAL (N = 500, 5-trial sweep)**
 
 | τ (rounds) | Macro MAPE % | Control messages | B/vehicle |
 |---|---|---|---|
@@ -151,7 +153,7 @@ The remedy is standard for push-sum over time-varying data: restart the accumula
 
 Fig. 10 plots the sweep.
 
-**TABLE V. PUSH-SUM RESTART INTERVAL (N = 500, steady-state macro MAPE %)**
+**TABLE V. PUSH-SUM RESTART INTERVAL (N = 500, 5-trial sweep, steady-state macro MAPE %)**
 
 | Restart interval | Uniform Random Gossip | Fixed GWG | Fixed GWG (region-confined) | Adaptive-GWG |
 |---|---|---|---|---|
@@ -169,7 +171,7 @@ The most informative column is the leftmost. Uniform Random Gossip and Fixed GWG
 
 Fig. 9 shows the same comparison.
 
-**TABLE VI. STATIC VS MOBILE (N = 500)**
+**TABLE VI. STATIC VS MOBILE (N = 500, 5-trial sweep)**
 
 | Protocol | Static macro MAPE % | Mobile macro MAPE % | Degradation |
 |---|---|---|---|
@@ -188,7 +190,7 @@ We note that Adaptive-GWG is **behind** the confined baseline in both conditions
 
 Fig. 6 plots error against churn rate.
 
-**TABLE VII. PER-ROUND CHURN (N = 500)**
+**TABLE VII. PER-ROUND CHURN (N = 500, 5-trial sweep)**
 
 | Churn ρ | Uniform Random Gossip | Fixed GWG | Fixed GWG (region-confined) | Adaptive-GWG |
 |---|---|---|---|---|
@@ -206,7 +208,7 @@ The ordering between protocols is preserved at every churn rate tested, with Ada
 
 Fig. 7 plots the sweep.
 
-**TABLE VIII. MERGE/SPLIT THRESHOLD SWEEP (N = 500)**
+**TABLE VIII. MERGE/SPLIT THRESHOLD SWEEP (N = 500, 5-trial sweep)**
 
 | n_min | n_max | Macro MAPE % | Mean active regions |
 |---|---|---|---|
@@ -231,7 +233,7 @@ This bears directly on an obvious confound: that Adaptive-GWG might win merely b
 
 ### I. Real-Time Readiness for AV Consumers
 
-Treating one round as one 100 ms beacon interval [23], [24], Table VIII reports the error a protocol would hand a decision system at a given deadline. 'Usable' is macro MAPE ≤ 10%, an illustrative threshold for cooperative speed advisory rather than one derived from a standard.
+Treating one round as one 100 ms beacon interval [23], [24], Table IX reports the error a protocol would hand a decision system at a given deadline. 'Usable' is macro MAPE ≤ 10%, an illustrative threshold for cooperative speed advisory rather than one derived from a standard.
 
 Fig. 8 plots error against the decision deadline.
 

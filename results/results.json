@@ -16,6 +16,7 @@
     "adaptive_max": 20,
     "adaptive_refresh_rounds": 1,
     "restart_interval": 10,
+    "sensitivity_trials": 5,
     "msg_size_bytes": 42,
     "control_msg_bytes": 12,
     "dataset_samples": 12870597,

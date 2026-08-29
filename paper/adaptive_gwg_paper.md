@@ -598,18 +598,22 @@ have so far been studied separately.
 
 ```bash
 python3 -m venv venv && source venv/bin/activate
-pip install pandas pyarrow numpy matplotlib
+pip install pandas pyarrow numpy matplotlib certifi
 
 # 1. real data -> data/processed/nyc_speeds.npy
 python3 src/extract_speeds.py
 
-# 2. all experiments -> results/results.json + results/figures/*.png
+# 2. real street network (needed by the Section VI-J robustness check) ->
+#    data/processed/road_network.json
+python3 src/extract_roads.py
+
+# 3. all experiments -> results/results.json + results/figures/*.png
 python3 src/gwg_simulation.py
 
-# 3. protocol correctness
+# 4. protocol correctness
 python3 tests/test_gwg.py
 
-# 4. the audit that motivated the rewrite (runs against the archived v1)
+# 5. the audit that motivated the rewrite (runs against the archived v1)
 python3 scripts/audit_baseline_claims.py
 python3 scripts/audit_ablation.py
 ```

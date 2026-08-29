@@ -108,6 +108,14 @@ def main():
       "convergence criterion are reported as a count of converging trials rather than "
       "averaged in at the round cap, which would produce a figure that estimates "
       "nothing.\n")
+    w(f"The sensitivity sweeps in Sections VI-D through VI-I "
+      f"(refresh interval, restart interval, mobility on/off, churn, and the merge/split "
+      f"thresholds) each average over {cfg['sensitivity_trials']} trials rather than the "
+      f"headline {cfg['trials']}, to keep the sweeps affordable. Where a sweep's "
+      f"configuration coincides with Table II's (N = 500, mobility on, no churn), its "
+      f"point estimate will therefore differ slightly from Table II's — that is sampling "
+      f"variance from the smaller trial count, not a second, conflicting measurement of "
+      f"the same quantity.\n")
 
     w("### C. Protocols Compared\n")
     w("| Protocol | Peer candidate set | Regions |")
@@ -304,7 +312,7 @@ def main():
       f"would have made the accuracy comparison meaningless.\n")
     w("Fig. 4 reports mean hop distance and Fig. 5 the communication cost including "
       "control traffic.\n")
-    w("**TABLE IV. REGION-REFRESH INTERVAL (N = 500)**\n")
+    w(f"**TABLE IV. REGION-REFRESH INTERVAL (N = 500, {cfg['sensitivity_trials']}-trial sweep)**\n")
     w("| τ (rounds) | Macro MAPE % | Control messages | B/vehicle |")
     w("|---|---|---|---|")
     for t in sorted(refresh):
@@ -344,7 +352,7 @@ def main():
       "average, short enough that drift cannot accumulate. We apply it identically to "
       "every protocol, so it favours none of them.\n")
     w("Fig. 10 plots the sweep.\n")
-    w("**TABLE V. PUSH-SUM RESTART INTERVAL (N = 500, steady-state macro MAPE %)**\n")
+    w(f"**TABLE V. PUSH-SUM RESTART INTERVAL (N = 500, {cfg['sensitivity_trials']}-trial sweep, steady-state macro MAPE %)**\n")
     ivs = sorted(restart, key=lambda k: (int(k) == 0, int(k)))
     w("| Restart interval | " + " | ".join(NAMES[p] for p in ORDER) + " |")
     w("|---|" + "---|" * len(ORDER))
@@ -377,7 +385,7 @@ def main():
 
     w("### F. Mobility\n")
     w("Fig. 9 shows the same comparison.\n")
-    w("**TABLE VI. STATIC VS MOBILE (N = 500)**\n")
+    w(f"**TABLE VI. STATIC VS MOBILE (N = 500, {cfg['sensitivity_trials']}-trial sweep)**\n")
     w("| Protocol | Static macro MAPE % | Mobile macro MAPE % | Degradation |")
     w("|---|---|---|---|")
     for p in ORDER:
@@ -415,7 +423,7 @@ def main():
 
     w("### G. Churn\n")
     w("Fig. 6 plots error against churn rate.\n")
-    w("**TABLE VII. PER-ROUND CHURN (N = 500)**\n")
+    w(f"**TABLE VII. PER-ROUND CHURN (N = 500, {cfg['sensitivity_trials']}-trial sweep)**\n")
     w("| Churn ρ | " + " | ".join(NAMES[p] for p in ORDER) + " |")
     w("|---|" + "---|" * len(ORDER))
     for r in sorted(churn):
@@ -458,7 +466,7 @@ def main():
 
     w("### H. Sensitivity to the Adaptive Thresholds\n")
     w("Fig. 7 plots the sweep.\n")
-    w("**TABLE VIII. MERGE/SPLIT THRESHOLD SWEEP (N = 500)**\n")
+    w(f"**TABLE VIII. MERGE/SPLIT THRESHOLD SWEEP (N = 500, {cfg['sensitivity_trials']}-trial sweep)**\n")
     w("| n_min | n_max | Macro MAPE % | Mean active regions |")
     w("|---|---|---|---|")
     best = min(sens.values(), key=lambda v: v["macro_mape"])
@@ -525,7 +533,7 @@ def main():
 
     w("### I. Real-Time Readiness for AV Consumers\n")
     w(f"Treating one round as one {cfg['round_duration_s']*1000:.0f} ms beacon interval "
-      f"[23], [24], Table VIII reports the error a protocol would hand a decision system "
+      f"[23], [24], Table IX reports the error a protocol would hand a decision system "
       f"at a given deadline. 'Usable' is macro MAPE ≤ 10%, an illustrative threshold for "
       f"cooperative speed advisory rather than one derived from a standard.\n")
     w("Fig. 8 plots error against the decision deadline.\n")

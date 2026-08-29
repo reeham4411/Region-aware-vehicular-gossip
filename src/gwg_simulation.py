@@ -180,6 +180,16 @@ ROAD_NETWORK_PATH = "data/processed/road_network.json"
 ROAD_MOBILITY_NODE_COUNTS = [1000]
 ROAD_MOBILITY_TRIALS = 5
 
+# Same reasoning applies to the churn/mobility/threshold/refresh/restart
+# sweeps below (Sections VI-D through VI-I): 5 trials each, reusing the first
+# 5 of the headline TRIALS=10 seeds. Because they average over fewer trials
+# than Table II's main comparison, a sweep's point estimate at a configuration
+# that overlaps the main experiment (e.g. N=500, mobility on, no churn) will
+# not exactly match Table II -- that is sampling variance from the trial
+# count, not a second, conflicting measurement. The paper discloses this
+# once, in Section V-B.
+SENSITIVITY_TRIALS = 5
+
 MPH_TO_MPS = 0.44704
 
 # Protocol identifiers, in the fixed order used by every table and figure.
@@ -1084,7 +1094,7 @@ def run_main_experiment(speed_pool, trials=TRIALS, node_counts=None,
     return out
 
 
-def run_churn_sweep(speed_pool, n=500, rates=(0.0, 0.01, 0.02, 0.05, 0.10), trials=5):
+def run_churn_sweep(speed_pool, n=500, rates=(0.0, 0.01, 0.02, 0.05, 0.10), trials=SENSITIVITY_TRIALS):
     print("\n>>> Churn sensitivity (N=%d)" % n, flush=True)
     out = {}
     for rate in rates:
@@ -1100,7 +1110,7 @@ def run_churn_sweep(speed_pool, n=500, rates=(0.0, 0.01, 0.02, 0.05, 0.10), tria
     return out
 
 
-def run_mobility_sweep(speed_pool, n=500, trials=5):
+def run_mobility_sweep(speed_pool, n=500, trials=SENSITIVITY_TRIALS):
     print("\n>>> Mobility on/off (N=%d)" % n, flush=True)
     out = {}
     for label, mob in (("static", False), ("mobile", True)):
@@ -1116,7 +1126,7 @@ def run_mobility_sweep(speed_pool, n=500, trials=5):
     return out
 
 
-def run_threshold_sensitivity(speed_pool, n=500, trials=5):
+def run_threshold_sensitivity(speed_pool, n=500, trials=SENSITIVITY_TRIALS):
     """
     Sweep the adaptive layer's two thresholds. The paper claims regions adapt to
     density; if the result were an artefact of one lucky (min, max) pair, that
@@ -1141,7 +1151,7 @@ def run_threshold_sensitivity(speed_pool, n=500, trials=5):
     return out
 
 
-def run_refresh_sweep(speed_pool, n=500, rates=(1, 2, 5, 10, 25), trials=5):
+def run_refresh_sweep(speed_pool, n=500, rates=(1, 2, 5, 10, 25), trials=SENSITIVITY_TRIALS):
     """
     How often does the adaptive layer have to recompute its regions?
 
@@ -1168,7 +1178,7 @@ def run_refresh_sweep(speed_pool, n=500, rates=(1, 2, 5, 10, 25), trials=5):
     return out
 
 
-def run_restart_sweep(speed_pool, n=500, intervals=(0, 5, 10, 20, 50), trials=5):
+def run_restart_sweep(speed_pool, n=500, intervals=(0, 5, 10, 20, 50), trials=SENSITIVITY_TRIALS):
     """
     Sweep the push-sum restart period, including 0 (never restart).
 
@@ -1736,6 +1746,7 @@ def main():
             "adaptive_max": ADAPTIVE_MAX_REGION_NODES,
             "adaptive_refresh_rounds": ADAPTIVE_REFRESH_ROUNDS,
             "restart_interval": RESTART_INTERVAL,
+            "sensitivity_trials": SENSITIVITY_TRIALS,
             "msg_size_bytes": MSG_SIZE_BYTES, "control_msg_bytes": CONTROL_MSG_BYTES,
             "dataset_samples": int(len(speeds)),
             "dataset_mean_mph": float(speeds.mean()),
