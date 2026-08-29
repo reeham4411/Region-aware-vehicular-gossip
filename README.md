@@ -94,11 +94,12 @@ these properties so they cannot regress silently.
 │   └── legacy/
 │       └── gwg_simulation_v1.py     archived; kept so the audit stays reproducible
 ├── tests/
-│   └── test_gwg.py                  30 protocol-correctness tests
+│   └── test_gwg.py                  33 protocol-correctness tests
 ├── scripts/
 │   ├── verify_pipeline.sh           one-command end-to-end verification
 │   ├── make_results_sections.py     results.json -> paper Sections V-VII
 │   ├── build_paper.py               assembles paper/FULL_PAPER.md (+ .docx)
+│   ├── build_ieee_pdf.py            paper/FULL_PAPER.md -> two-column IEEE PDF
 │   ├── audit_baseline_claims.py     evidence for the v1 defects
 │   └── audit_ablation.py            evidence that the v1 comparison was confounded
 ├── data/
@@ -168,6 +169,21 @@ don't ship one of their own.
 
 Steps 3–4 are the only way paper numbers should ever change. `paper/RESULTS.md`
 and `paper/NUMBERS.md` are generated files — edit the generator, not the output.
+
+5. **Optional: build the actual two-column IEEE conference PDF** (`paper/FULL_PAPER.md`
+   and its `.docx` are single-column; this renders through the IEEEtran LaTeX class
+   for real submission formatting):
+
+   ```bash
+   python3 scripts/build_ieee_pdf.py    # -> paper/FULL_PAPER_IEEE.pdf
+   ```
+
+   One-time setup (macOS): `brew install --cask basictex`, restart the terminal, then
+   ```bash
+   sudo tlmgr update --self
+   sudo tlmgr install ieeetran cite algorithms amsmath xcolor booktabs caption \
+       graphics url ec fontspec newunicodechar adjustbox amsfonts hyperref
+   ```
 
 ## Before you push
 

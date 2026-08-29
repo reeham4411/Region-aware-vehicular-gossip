@@ -43,3 +43,7 @@ fig*.png
 # Generated Word/PDF builds of the paper (regenerate: python3 scripts/build_paper.py)
 paper/FULL_PAPER.docx
 paper/FULL_PAPER.pdf
+
+# Generated IEEE two-column PDF (regenerate: python3 scripts/build_ieee_pdf.py)
+paper/FULL_PAPER_IEEE.pdf
+paper/ieee_build/
