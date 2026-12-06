@@ -1,7 +1,7 @@
 """
 Empirical audit of src/gwg_simulation.py as committed.
 Each check prints EVIDENCE, not an opinion.
-Run from repo root:  python3 scratchpad/audit_current.py
+Run from repo root:  python3 scripts/audit_baseline_claims.py
 """
 import sys, os, math, random
 sys.path.insert(0, "src/legacy")

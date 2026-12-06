@@ -734,6 +734,8 @@ def select_peer(protocol, fleet, buckets, cells, regions, i, rng):
     vehicle could never gossip at all.
     """
     if protocol == "uniform":
+        if fleet.n < 2:
+            return None
         j = int(rng.integers(fleet.n))
         while j == i:
             j = int(rng.integers(fleet.n))
