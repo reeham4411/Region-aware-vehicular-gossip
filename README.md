@@ -2,10 +2,16 @@
 
 A leaderless gossip protocol that lets a fleet of vehicles compute live,
 **per-region** average speed with no central server — evaluated against real NYC
-TLC taxi trip data, with vehicles in continuous motion.
+TLC taxi trip data (12.87 million speed samples, Yellow Taxi records for
+January–April 2026), with vehicles in continuous motion.
 
 **Team:** Asma Imran (481920) · Fatima Ali (470708) · Adeena Reeham (480941)
+**Supervisor:** Ayesha Maqbool
 School of Electrical Engineering and Computer Science, NUST
+
+**Paper:** prepared for submission to Springer *Cluster Computing*. The journal
+figures are built by [`scripts/make_journal_figures.py`](scripts/make_journal_figures.py)
+(see [Journal figures](#journal-figures) below).
 
 Four protocols are compared head to head:
 
@@ -30,9 +36,10 @@ Only one of them is doing anything:
   baseline — reduces per-region error by +9.9% at N=100 (~1 vehicle/cell), +57.4%
   at N=500 (~5 vehicles/cell), and +48.1% at N=1000 (~10 vehicles/cell).
 - **Adaptive region management adds nothing measurable on top of it**, at any
-  fleet size tested (−0.1%, −3.3%, −0.2% respectively — confidence intervals
-  overlap throughout), while it alone carries control-message traffic the
-  confined baseline does not pay.
+  fleet size tested (−0.1%, −3.3%, −0.2% respectively). A paired test on the
+  same-trial difference — every trial runs all four protocols on the same
+  fleet — finds no significant effect at any fleet size, and the adaptive layer
+  alone carries control-message traffic the confined baseline does not pay.
 
 So the practical guidance is not a switch by density: in this setting — a fixed
 grid already well matched to radio range, with roughly uniform vehicle density —
@@ -50,9 +57,12 @@ estimate regional.
 Every number above uses a reflected random walk, the one mobility assumption
 reviewers push back on hardest. A robustness check (`run_road_mobility_comparison`
 in `src/gwg_simulation.py`, Section VI-J of the paper, fig11) reruns the same
-comparison with vehicles confined to a real NYC street network fetched via
-OpenStreetMap instead — see [`paper/RESULTS.md`](paper/RESULTS.md) for whether the
-finding survives it.
+comparison at N=1000 with vehicles confined to a real NYC street network fetched
+via OpenStreetMap (811 intersections, 873 street segments). **The finding
+survives and gets stronger:** confinement still cuts macro MAPE by 33.5% (48.1%
+under the random walk), while adaptive region management goes from
+indistinguishable to a measurable liability — 22.1% worse than the confined
+baseline, significant in a paired test over 5 trials (+2.56 ± 0.67 points).
 
 Exact figures, confidence intervals and the claim-to-evidence map:
 [`paper/RESULTS.md`](paper/RESULTS.md) and [`paper/NUMBERS.md`](paper/NUMBERS.md),
@@ -100,6 +110,7 @@ these properties so they cannot regress silently.
 │   ├── make_results_sections.py     results.json -> paper Sections V-VII
 │   ├── build_paper.py               assembles paper/FULL_PAPER.md (+ .docx)
 │   ├── build_ieee_pdf.py            paper/FULL_PAPER.md -> two-column IEEE PDF
+│   ├── make_journal_figures.py      results.json -> Springer figures Fig1-Fig12 (EPS + PNG)
 │   ├── audit_baseline_claims.py     evidence for the v1 defects
 │   └── audit_ablation.py            evidence that the v1 comparison was confounded
 ├── data/
@@ -112,7 +123,8 @@ these properties so they cannot regress silently.
 │   ├── adaptive_gwg_paper.md        hand-written sections (I-IV, VIII)
 │   ├── RESULTS.md                   Sections V-VII — GENERATED, do not hand-edit
 │   ├── NUMBERS.md                   claim -> evidence map — GENERATED
-│   └── FULL_PAPER.md                the two spliced together — GENERATED
+│   ├── FULL_PAPER.md                the two spliced together — GENERATED
+│   └── submission_figures/          Fig1-Fig12 .eps/.png for the journal — GENERATED
 └── docs/
     ├── PDC_A2_GWG_FINAL_WithTOC.docx original Assignment 2 system-design report
     ├── project_explained.md
@@ -184,6 +196,22 @@ and `paper/NUMBERS.md` are generated files — edit the generator, not the outpu
    sudo tlmgr install ieeetran cite algorithms amsmath xcolor booktabs caption \
        graphics url ec fontspec newunicodechar adjustbox amsfonts hyperref
    ```
+
+## Journal figures
+
+The Springer *Cluster Computing* submission uses its own figure set, drawn
+straight from `results/results.json` to the journal's artwork rules: Arial
+lettering, 84 mm (one-column) or 174 mm (full-width) sizes, legends above the
+plot area, no in-figure titles, panels lettered (a), (b), (c), and fills that
+stay distinguishable in greyscale.
+
+```bash
+python3 scripts/make_journal_figures.py   # -> paper/submission_figures/Fig1-Fig12 (.eps + 600 dpi .png)
+```
+
+Rerun it whenever `results/results.json` changes. Figure numbers follow the
+journal manuscript, which orders figures differently from the `figN_*.png`
+files that `src/gwg_simulation.py` writes to `results/figures/`.
 
 ## Before you push
 
