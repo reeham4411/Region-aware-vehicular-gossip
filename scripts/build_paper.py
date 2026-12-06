@@ -27,7 +27,7 @@ FIGURES_DIR = "results/figures"
 
 # The placeholder block that RESULTS.md replaces.
 PLACEHOLDER = re.compile(
-    r"## V\. Experimental Setup.*?(?=\n---\n\n## VIII\. Conclusion)",
+    r"## V. Experimental Setup.*?(?=\n---\n\n## VIII. Conclusion)",
     re.DOTALL,
 )
 
@@ -82,38 +82,54 @@ def main():
         if not os.path.exists(path):
             raise SystemExit(
                 f"{path} not found. Run src/gwg_simulation.py and "
-                f"scripts/make_results_sections.py first.")
+                f"scripts/make_results_sections.py first."
+            )
 
-    body = open(SRC).read()
-    results = open(RESULTS).read()
+    # Read explicitly as UTF-8 so Windows does not fall back to cp1252.
+    body = open(SRC, encoding="utf-8").read()
+    results = open(RESULTS, encoding="utf-8").read()
+
     # Drop the generator's HTML comment header; it is noise in the assembled paper.
-    results = re.sub(r"^<!--.*?-->\n", "", results, flags=re.DOTALL | re.MULTILINE).strip()
+    results = re.sub(
+        r"^<!--.*?-->\n",
+        "",
+        results,
+        flags=re.DOTALL | re.MULTILINE,
+    ).strip()
 
     if not PLACEHOLDER.search(body):
         raise SystemExit(
-            "Could not find the Section V-VII placeholder in " + SRC +
-            " -- has the section structure changed?")
+            "Could not find the Section V-VII placeholder in "
+            + SRC
+            + " -- has the section structure changed?"
+        )
 
     full = PLACEHOLDER.sub(lambda _: results + "\n", body)
 
     # Strip the working-notes status block: it is guidance for the team, not
     # part of the paper a reviewer should see.
-    full = re.sub(r"^> \*\*Status\.\*\*.*?(?=\n---\n)", "", full,
-                  flags=re.DOTALL | re.MULTILINE)
-
-    full = embed_figures(full)
+    full = re.sub(
+        r"^> \*\*Status\.\*\*.*?(?=\n---\n)",
+        "",
+        full,
+        flags=re.DOTALL | re.MULTILINE,
+    )
 
     with open(OUT, "w") as fh:
         fh.write(full)
+
     words = len(full.split())
-    print(f"wrote {OUT} ({words:,} words, ~{words/650:.0f} double-column pages)")
+    print(
+        f"wrote {OUT} "
+        f"({words:,} words, ~{words/650:.0f} double-column pages)"
+    )
 
     # Guard against submitting under a title the results no longer support.
     title = full.splitlines()[0].lstrip("# ").strip()
     if "Adaptive" in title and "adds nothing measurable" in results:
         print()
         print("  NOTE: the assembled paper is titled")
-        print(f"        \"{title}\"")
+        print(f'        "{title}"')
         print("        but Section VI-B reports that adaptive region management adds")
         print("        nothing measurable over a region-confined fixed grid. Decide the")
         print("        title before submitting -- see the options at the top of")
@@ -123,13 +139,23 @@ def main():
     if shutil.which("pandoc"):
         docx = OUT.replace(".md", ".docx")
         try:
-            subprocess.run(["pandoc", OUT, "-o", docx], check=True)
+            subprocess.run(
+                ["pandoc", OUT, "-o", docx],
+                check=True,
+            )
             print(f"wrote {docx}")
         except subprocess.CalledProcessError as exc:
-            print(f"pandoc conversion failed ({exc}); the Markdown is still valid")
+            print(
+                f"pandoc conversion failed ({exc}); "
+                "the Markdown is still valid"
+            )
     else:
-        print("pandoc not installed — skipping .docx. "
-              "Install it (brew install pandoc) to get a Word version.")
+        print(
+            "pandoc not installed — skipping .docx. "
+            "Install it (brew install pandoc) to get a Word version."
+        )
+
+    return 0
 
 
 if __name__ == "__main__":
